@@ -1,0 +1,117 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlaceCategory {    //把景點種類用enum寫，Prisma 只允許建立好的值，可以避免重複
+  SHRINE
+  TEMPLE
+  THEME_PARK
+  MUSEUM
+  SHOPPING
+  SCENIC_SPOT
+  RESTAURANT
+  HOTEL
+}
+
+model Place {
+  id               Int            @id @default(autoincrement())
+  name             String
+  city             String
+  category         PlaceCategory
+  // 用字串存 "HH:mm"，避免時區轉換造成的時間偏移問題（同 ItineraryItem 的做法）
+  openTime         String?
+  closeTime        String?
+  ticketRequired   Boolean
+  ticketUrl        String?
+  officialWebsite  String?
+  goshuinOpenTime  String?
+  goshuinCloseTime String?
+
+  // 反向關聯：這個景點被排進哪些行程項目。
+  // 注意：這個欄位在資料庫裡不存在，它只是讓 Prisma 可以用 include 撈出關聯資料。
+  itineraryItems  ItineraryItem[]
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+// ---- 行程規劃 ----
+
+model Trip {
+  id        Int             @id @default(autoincrement())
+  title     String
+  startDate DateTime
+  endDate   DateTime
+  // 封面圖：MVP 階段沒有檔案儲存服務，直接把使用者上傳的圖片存成 base64 data URL。
+  coverImage String?        @db.Text
+  items     ItineraryItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// 行程項目的種類：景點/餐廳/飯店/交通/其他
+enum ItemCategory {
+  ATTRACTION
+  RESTAURANT
+  HOTEL
+  TRANSPORT
+  OTHER
+}
+
+// 預約狀態：不需要預約 / 已送出待確認 / 已確認
+// 這裡先只做「狀態標記」，不另開一張 Booking table，
+// 因為目前還沒有串接真正的訂位系統，先滿足「使用者要能記錄預約情況」這個需求就好。
+enum BookingStatus {
+  NOT_NEEDED
+  PENDING
+  CONFIRMED
+}
+
+model ItineraryItem {
+  id     Int  @id @default(autoincrement())
+  trip   Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId Int
+
+  // 連到景點目錄。nullable 的理由：使用者也可以自由輸入資料庫裡沒有的地點。
+  // onDelete: SetNull —— 景點被刪掉時只把 placeId 清成 null，
+  // 絕對不能用 Cascade，否則整理景點資料時會連帶刪掉使用者的行程項目。
+  place   Place? @relation(fields: [placeId], references: [id], onDelete: SetNull)
+  placeId Int?
+
+  date  DateTime // 只用日期部分（用來分組成「Day 1 / Day 2」）
+  order Int // 同一天內的顯示順序，數字越小越前面
+
+  title    String
+  category ItemCategory
+
+  // 用字串存 "HH:mm"，避免時區轉換造成的時間偏移問題，
+  // 對這個 MVP 來說夠用，之後若要做時間區間運算再改成正式的時間型別。
+  startTime String?
+  endTime   String?
+
+  // 花費用整數（最小貨幣單位，例如日幣的「圓」），避免浮點數誤差
+  cost Int @default(0)
+  note String?
+
+  bookingStatus BookingStatus @default(NOT_NEEDED)
+  bookingNote   String? // 例如訂位電話、確認碼
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tripId, date, order])
+  // PostgreSQL 不會自動為外鍵建索引（只有主鍵會），要自己加。
+  // 「這個景點被排進哪些行程」這種反向查詢靠這個索引，旅程足跡會用到。
+  @@index([placeId])
+}

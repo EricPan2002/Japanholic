@@ -1,0 +1,137 @@
+@import '@fontsource/noto-serif-tc/500.css';
+@import '@fontsource/noto-serif-tc/700.css';
+@import '@fontsource/noto-sans-tc/400.css';
+@import '@fontsource/noto-sans-tc/500.css';
+@import '@fontsource/noto-sans-tc/700.css';
+
+/* ---- Shiori 設計系統 ----
+   配色靈感來自日本傳統色：藍染（indigo）作為品牌色、朱色（vermillion）作為互動強調色、
+   和紙米白作為底色。標題用明朝體（Noto Serif TC）帶出老鋪／旅記手帖的質感，
+   內文用黑體（Noto Sans TC）維持易讀性。 */
+:root {
+  --bg: #faf7f1;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #f1ebdc;
+  --text: #55493d;
+  --text-h: #241f1a;
+  --border: #e4dac4;
+
+  --indigo: #1f3a5f;
+  --indigo-strong: #16294a;
+  --indigo-bg: rgba(31, 58, 95, 0.08);
+
+  --vermillion: #c1442e;
+  --vermillion-strong: #a5371f;
+  --vermillion-bg: rgba(193, 68, 46, 0.1);
+
+  --matcha: #4d7a4a;
+  --matcha-bg: rgba(77, 122, 74, 0.12);
+
+  --gold: #b3811f;
+  --gold-bg: rgba(179, 129, 31, 0.12);
+
+  --shadow:
+    rgba(36, 31, 26, 0.08) 0 8px 24px -6px, rgba(36, 31, 26, 0.06) 0 2px 6px -1px;
+  --shadow-lg:
+    rgba(36, 31, 26, 0.16) 0 24px 48px -12px, rgba(36, 31, 26, 0.08) 0 4px 12px -2px;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --header-h: 64px;
+
+  --font-display: 'Noto Serif TC', 'Noto Serif', serif;
+  --font-body: 'Noto Sans TC', 'Noto Sans', system-ui, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 16px/1.7 var(--font-body);
+  letter-spacing: 0.01em;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171b23;
+    --bg-elevated: #1e2430;
+    --bg-sunken: #12151c;
+    --text: #cbc4b6;
+    --text-h: #f4efe2;
+    --border: #2c3240;
+
+    --indigo: #8fa9d6;
+    --indigo-strong: #b7c8e8;
+    --indigo-bg: rgba(143, 169, 214, 0.14);
+
+    --vermillion: #e2795f;
+    --vermillion-strong: #ef9880;
+    --vermillion-bg: rgba(226, 121, 95, 0.16);
+
+    --matcha: #8fc188;
+    --matcha-bg: rgba(143, 193, 136, 0.16);
+
+    --gold: #d8ab54;
+    --gold-bg: rgba(216, 171, 84, 0.16);
+
+    --shadow:
+      rgba(0, 0, 0, 0.4) 0 8px 24px -6px, rgba(0, 0, 0, 0.3) 0 2px 6px -1px;
+    --shadow-lg:
+      rgba(0, 0, 0, 0.5) 0 24px 48px -12px, rgba(0, 0, 0, 0.35) 0 4px 12px -2px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--text-h);
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-size: 34px;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
